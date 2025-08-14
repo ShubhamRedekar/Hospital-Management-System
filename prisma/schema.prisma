@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id         String    @id @default(cuid())
+  name       String
+  age        Int
+  condition  String?
+  createdAt  DateTime  @default(now())
+  appointments Appointment[]
+  bills      Bill[]
+}
+
+model Doctor {
+  id           String        @id @default(cuid())
+  name         String
+  specialty    String
+  createdAt    DateTime      @default(now())
+  appointments Appointment[]
+}
+
+enum AppointmentStatus {
+  Scheduled
+  Completed
+  Cancelled
+}
+
+model Appointment {
+  id        String             @id @default(cuid())
+  patient   Patient            @relation(fields: [patientId], references: [id])
+  patientId String
+  doctor    Doctor             @relation(fields: [doctorId], references: [id])
+  doctorId  String
+  time      DateTime
+  status    AppointmentStatus  @default(Scheduled)
+  createdAt DateTime           @default(now())
+}
+
+enum BillStatus {
+  Paid
+  Pending
+}
+
+model Bill {
+  id        String     @id @default(cuid())
+  patient   Patient    @relation(fields: [patientId], references: [id])
+  patientId String
+  amount    Int
+  status    BillStatus @default(Pending)
+  createdAt DateTime   @default(now())
+}
+
+
